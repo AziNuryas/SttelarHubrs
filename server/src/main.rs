@@ -198,7 +198,9 @@ async fn main() {
     let pool = db::connect_optional(&config).await;
     let state = AppState::new(&config, pool);
 
-    let addr = format!("0.0.0.0:{}", config.port);
+    // Dual-stack: browser umumnya mencoba ::1 lebih dulu untuk "localhost";
+    // bind IPv4 saja membuat fetch dari WASM gagal total di mesin dual-stack.
+    let addr = format!("[::]:{}", config.port);
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .expect("bind gagal — cek PORT");

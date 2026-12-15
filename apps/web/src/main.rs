@@ -11,10 +11,7 @@ use dioxus::prelude::*;
 use dioxus_router::prelude::*;
 
 use stellarhub_api_client::{ApiClient, ApodResponse};
-use stellarhub_ui::{
-    base_css, Avatar, Badge, BadgeTone, Button, ButtonVariant, Card, ErrorSummary, FeedPostCard,
-    Input, Skeleton, TabBar,
-};
+use stellarhub_ui::{base_css, Button, ButtonVariant, Card, ErrorSummary, Skeleton};
 
 const FAVICON: Asset = asset!("/assets/favicon.ico");
 const MAIN_CSS: Asset = asset!("/assets/main.css");
@@ -73,6 +70,14 @@ fn App() -> Element {
     let css = base_css();
     rsx! {
         document::Link { rel: "icon", href: FAVICON }
+        document::Link {
+            rel: "preconnect",
+            href: "https://fonts.googleapis.com",
+        }
+        document::Link {
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Space+Grotesk:wght@500;700&display=swap",
+        }
         document::Stylesheet { href: MAIN_CSS }
         style { "{css}" }
         Router::<Route> {}
@@ -101,63 +106,53 @@ fn Nav() -> Element {
 
 #[component]
 fn Home() -> Element {
-    let mut count = use_signal(|| 0);
-    let mut email = use_signal(String::new);
-    let mut tab = use_signal(|| 0usize);
-    let mut liked = use_signal(|| false);
-    let email_error = if email.read().is_empty() || email.read().contains('@') {
-        None
-    } else {
-        Some("Masukkan alamat email yang valid.".to_string())
-    };
     rsx! {
         Nav {}
-        main { class: "sh-card",
-            h1 { "StellarHub 2.0" }
-            p { "Platform komunitas astronomi — Dioxus + Axum + Rust." }
-            p { "Klik: {count}" }
-            Button {
-                label: "Tambah".to_string(),
-                onclick: move |_| count += 1,
+        section { class: "sh-hero",
+            h1 { class: "sh-hero-title", "Jelajahi langit bersama StellarHub" }
+            p { class: "sh-hero-sub",
+                "Data NASA real-time, komunitas astronomi Indonesia, dan catatan observasi langitmu — "
+                "dalam satu aplikasi Rust untuk web, desktop, dan mobile."
+            }
+            div { class: "sh-hero-cta",
+                Link {
+                    class: "sh-button sh-button-primary sh-link-btn",
+                    to: Route::Feed {},
+                    "Buka Feed Komunitas"
+                }
+                Link {
+                    class: "sh-button sh-button-ghost sh-link-btn",
+                    to: Route::Nasa {},
+                    "Lihat APOD Hari Ini"
+                }
             }
         }
-        section { style: "margin-top:24px;display:grid;gap:16px;",
+        section { class: "sh-feature-grid",
             Card {
-                h2 { "Showcase design system (Phase 3)" }
-                div { style: "display:flex;gap:12px;align-items:center;margin:12px 0;",
-                    Avatar { name: "Azi Nuryas" }
-                    Avatar { name: "Galileo Galilei", size: 56 }
-                    Badge { label: "APOD hari ini".to_string(), tone: BadgeTone::Accent }
-                    Badge { label: "Baru".to_string(), tone: BadgeTone::Success }
-                }
-                TabBar {
-                    labels: vec!["Beranda".to_string(), "Sky".to_string(), "Feed".to_string()],
-                    active: *tab.read(),
-                    on_select: move |i: usize| tab.set(i),
-                }
-                Input {
-                    id: "demo-email",
-                    label: "Email",
-                    value: "{email}",
-                    input_type: "email",
-                    autocomplete: "email",
-                    error: email_error,
-                    oninput: move |evt: FormEvent| email.set(evt.value()),
-                }
-                Skeleton { width: "60%".to_string(), height: "16px".to_string() }
-                Button {
-                    label: "Hapus (demo)".to_string(),
-                    variant: ButtonVariant::Danger,
-                }
+                h3 { "NASA Explorer" }
+                p { "APOD, citra EPIC dari satelit DSCOVR, dan peristiwa bumi EONET — lengkap dengan favorit." }
+                Link { to: Route::Epic {}, "Jelajahi EPIC" }
             }
-            FeedPostCard {
-                author: "Komunitas Astronomi".to_string(),
-                time_label: "baru saja".to_string(),
-                content: "Contoh kartu post presentational dari design system.".to_string(),
-                liked: *liked.read(),
-                like_count: if *liked.read() { 13 } else { 12 },
-                on_like: move |_| liked.toggle(),
-                span { "Komentar masuk Phase 5" }
+            Card {
+                h3 { "Feed Komunitas" }
+                p { "Bagikan temuan langitmu, sukai dan komentari postingan pengamat lain." }
+                Link { to: Route::Feed {}, "Ke Feed" }
+            }
+            Card {
+                h3 { "Observasi & Sky Events" }
+                p { "Catat observasi privat lengkap kondisi langit, bagikan ringkasannya ke feed, dan pantau hujan meteor terdekat." }
+                Link { to: Route::Observations {}, "Catat Observasi" }
+            }
+        }
+        section { class: "sh-card", style: "margin-top:40px;text-align:center;",
+            h2 { "Siap mengamati malam ini?" }
+            p { style: "color:var(--text-muted);",
+                "Masuk dengan token sesi untuk mulai membagikan postingan dan catatan observasimu."
+            }
+            Link {
+                class: "sh-button sh-button-primary sh-link-btn",
+                to: Route::Login {},
+                "Masuk"
             }
         }
     }

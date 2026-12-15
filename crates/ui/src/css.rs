@@ -121,6 +121,43 @@ button:disabled {{ cursor: not-allowed; opacity: .55; }}
 }}
 .sh-post-image {{ max-width: 100%; border-radius: var(--r-lg); display: block; }}
 
+/* Layout halaman: konten di tengah dengan lebar maksimum (nav full-bleed). */
+#main {{ padding-bottom: 56px; }}
+#main > main, #main > section {{
+  width: 100%; max-width: 1100px; margin-inline: auto;
+}}
+.sh-nav {{
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(7,9,15,.88); backdrop-filter: blur(10px);
+}}
+[data-theme="light"] .sh-nav {{ background: rgba(248,250,252,.88); }}
+.sh-nav a {{
+  color: var(--text-muted); text-decoration: none;
+  font-weight: 600; font-size: .95rem;
+  transition: color {FAST}ms ease;
+}}
+.sh-nav a:hover {{ color: var(--text); }}
+h1 {{ font-size: 2rem; line-height: 1.15; margin: .4em 0 .5em; }}
+p {{ line-height: 1.65; }}
+
+.sh-hero {{ text-align: center; padding: 56px 20px 40px; }}
+.sh-hero-title {{
+  font-size: clamp(2rem, 5vw, 3.4rem); font-family: var(--font-heading);
+  background: var(--grad-text); -webkit-background-clip: text; background-clip: text;
+  color: transparent; margin: 0 0 16px; line-height: 1.12;
+}}
+.sh-hero-sub {{ color: var(--text-muted); font-size: 1.12rem; max-width: 640px; margin: 0 auto 28px; }}
+.sh-hero-cta {{ display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }}
+.sh-link-btn {{ display: inline-flex; align-items: center; text-decoration: none; }}
+.sh-feature-grid {{
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px; margin-top: 40px;
+}}
+.sh-feature-grid h3 {{ margin-top: 0; }}
+@media (max-width: 640px) {{
+  .sh-hero {{ padding: 36px 8px 28px; }}
+}}
+
 @media (prefers-reduced-motion: reduce) {{
   *, *::before, *::after {{
     animation-duration: 0.01ms !important;
