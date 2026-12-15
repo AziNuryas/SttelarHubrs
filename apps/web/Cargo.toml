@@ -1,0 +1,15 @@
+[package]
+name = "stellarhub-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "StellarHub 2.0 web app (Dioxus)"
+
+[dependencies]
+dioxus.workspace = true
+dioxus-router.workspace = true
+stellarhub-ui = { path = "../../crates/ui" }
+
+[features]
+default = []
+web = ["dioxus/web"]

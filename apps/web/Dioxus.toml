@@ -1,0 +1,14 @@
+[application]
+name = "stellarhub-web"
+default_platform = "web"
+out_dir = "dist"
+
+[web.app]
+title = "StellarHub 2.0"
+
+[web.resource]
+style = []
+script = []
+
+[web.watcher]
+ignore = []

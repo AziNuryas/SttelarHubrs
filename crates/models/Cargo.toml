@@ -1,0 +1,13 @@
+[package]
+name = "stellarhub-models"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared domain models StellarHub 2.0 (serde, platform-agnostic)"
+
+[dependencies]
+serde.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["serde", "clock", "std"] }
+
+[dev-dependencies]
+serde_json.workspace = true
