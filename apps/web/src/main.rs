@@ -65,8 +65,10 @@ fn main() {
 }
 
 fn App() -> Element {
+    // Signal::new (bukan use_signal): hook di dalam closure provider
+    // memicu panic "hook list is already borrowed" saat mount.
     use_context_provider(|| Session {
-        token: use_signal(|| None::<String>),
+        token: Signal::new(None::<String>),
     });
     let css = base_css();
     rsx! {
