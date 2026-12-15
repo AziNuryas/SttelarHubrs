@@ -84,22 +84,93 @@ fn App() -> Element {
     }
 }
 
+fn is_active(route: &Route, target: &Route) -> bool {
+    std::mem::discriminant(route) == std::mem::discriminant(target)
+}
+
+/// Navbar melayang di tengah (gaya pill proyek lama + skill glassmorphism):
+/// logo kiri, menu tengah dengan penanda aktif per-route, CTA putih kanan,
+/// hamburger + drawer kaca di layar kecil.
+#[component]
 fn Nav() -> Element {
+    let session = use_context::<Session>();
+    let has_token = session.token.read().is_some();
+    let current = use_route::<Route>();
+    let mut open = use_signal(|| false);
+    let link = |target: &Route| {
+        if is_active(&current, target) {
+            "sh-topnav-link is-active"
+        } else {
+            "sh-topnav-link"
+        }
+    };
+    let drawer_link = |target: &Route| {
+        if is_active(&current, target) {
+            "sh-topnav-drawer-link is-active"
+        } else {
+            "sh-topnav-drawer-link"
+        }
+    };
     rsx! {
-        nav { class: "sh-nav",
-            strong { "StellarHub 2.0" }
-            Link { to: Route::Home {}, "Beranda" }
-            Link { to: Route::Nasa {}, "NASA APOD" }
-            Link { to: Route::Epic {}, "EPIC" }
-            Link { to: Route::Eonet {}, "EONET" }
-            Link { to: Route::Search {}, "Cari" }
-            Link { to: Route::Feed {}, "Feed" }
-            Link { to: Route::Observations {}, "Observasi" }
-            Link { to: Route::Sky {}, "Sky" }
-            Link { to: Route::Notifications {}, "Notifikasi" }
-            Link { to: Route::Profile {}, "Profil" }
-            Link { to: Route::Settings {}, "Pengaturan" }
-            Link { to: Route::Login {}, "Masuk" }
+        header { class: "sh-topnav-wrap",
+            div { class: "sh-topnav-pill",
+                div { class: "sh-topnav-glass" }
+                div { class: "sh-topnav-tint" }
+                div { class: "sh-topnav-shine" }
+                div { class: "sh-topnav-rim" }
+                div { class: "sh-topnav-bar",
+                    Link { class: "sh-topnav-logo", to: Route::Home {},
+                        span { class: "sh-topnav-logo-box", "S" }
+                        span { class: "sh-topnav-logo-text",
+                            span { class: "sh-topnav-logo-name", "StellarHub" }
+                            span { class: "sh-topnav-logo-sub", "Cosmic Community" }
+                        }
+                    }
+                    div { class: "sh-topnav-divider" }
+                    nav { class: "sh-topnav-links", "aria-label": "Navigasi utama",
+                        Link { class: link(&Route::Home {}), to: Route::Home {}, "Beranda" }
+                        Link { class: link(&Route::Nasa {}), to: Route::Nasa {}, "NASA APOD" }
+                        Link { class: link(&Route::Epic {}), to: Route::Epic {}, "EPIC" }
+                        Link { class: link(&Route::Eonet {}), to: Route::Eonet {}, "EONET" }
+                        Link { class: link(&Route::Search {}), to: Route::Search {}, "Cari" }
+                        Link { class: link(&Route::Feed {}), to: Route::Feed {}, "Feed" }
+                        Link { class: link(&Route::Observations {}), to: Route::Observations {}, "Observasi" }
+                        Link { class: link(&Route::Sky {}), to: Route::Sky {}, "Sky" }
+                    }
+                    div { class: "sh-topnav-actions",
+                        if has_token {
+                            Link { class: "sh-topnav-cta", to: Route::Profile {}, "Profil" }
+                        } else {
+                            Link { class: "sh-topnav-cta", to: Route::Login {}, "Masuk" }
+                        }
+                    }
+                    button {
+                        class: if *open.read() { "sh-topnav-ham is-open" } else { "sh-topnav-ham" },
+                        "aria-label": "Buka menu",
+                        "aria-expanded": if *open.read() { "true" } else { "false" },
+                        onclick: move |_| open.toggle(),
+                        span {}
+                        span {}
+                        span {}
+                    }
+                }
+            }
+            if *open.read() {
+                div { class: "sh-topnav-drawer",
+                    Link { class: drawer_link(&Route::Home {}), to: Route::Home {}, "Beranda" }
+                    Link { class: drawer_link(&Route::Nasa {}), to: Route::Nasa {}, "NASA APOD" }
+                    Link { class: drawer_link(&Route::Epic {}), to: Route::Epic {}, "EPIC" }
+                    Link { class: drawer_link(&Route::Eonet {}), to: Route::Eonet {}, "EONET" }
+                    Link { class: drawer_link(&Route::Search {}), to: Route::Search {}, "Cari" }
+                    Link { class: drawer_link(&Route::Feed {}), to: Route::Feed {}, "Feed" }
+                    Link { class: drawer_link(&Route::Observations {}), to: Route::Observations {}, "Observasi" }
+                    Link { class: drawer_link(&Route::Sky {}), to: Route::Sky {}, "Sky" }
+                    Link { class: drawer_link(&Route::Notifications {}), to: Route::Notifications {}, "Notifikasi" }
+                    Link { class: drawer_link(&Route::Profile {}), to: Route::Profile {}, "Profil" }
+                    Link { class: drawer_link(&Route::Settings {}), to: Route::Settings {}, "Pengaturan" }
+                    Link { class: drawer_link(&Route::Login {}), to: Route::Login {}, "Masuk" }
+                }
+            }
         }
     }
 }

@@ -114,33 +114,125 @@ button:disabled {{ cursor: not-allowed; opacity: .55; }}
 }}
 .sh-tab[aria-selected="true"] {{ color: var(--text); background: var(--bg-elevated); border-color: var(--accent); }}
 
-.sh-nav {{
-  display: flex; gap: {LG}; align-items: center; flex-wrap: wrap;
-  padding: {MD} {LG}; margin-bottom: {LG};
-  border-bottom: 1px solid var(--border);
-}}
 .sh-post-image {{ max-width: 100%; border-radius: var(--r-lg); display: block; }}
 
-/* Layout halaman: konten di tengah dengan lebar maksimum (nav full-bleed). */
-#main {{ padding-bottom: 56px; }}
+/* Navbar melayang di tengah: pill kaca fixed (gaya .ln-pill proyek lama).
+   Live layer: glass blur + tint gradien + shine + rim (skill glassmorphism). */
+.sh-topnav-wrap {{
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 16px 0; pointer-events: none;
+  animation: sh-nav-drop .6s cubic-bezier(.16,1,.3,1) both;
+}}
+@keyframes sh-nav-drop {{ from {{ opacity: 0; transform: translateY(-18px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+.sh-topnav-pill {{
+  position: relative; pointer-events: auto;
+  border-radius: 22px; width: 100%; max-width: 1060px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 8px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07);
+}}
+.sh-topnav-glass {{
+  position: absolute; inset: 0; border-radius: inherit; z-index: 0;
+  backdrop-filter: blur(28px) saturate(220%) brightness(.55) contrast(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(220%) brightness(.55) contrast(1.1);
+}}
+.sh-topnav-tint {{
+  position: absolute; inset: 0; z-index: 1; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(20,24,58,.86) 0%, rgba(7,9,26,.92) 48%, rgba(12,16,42,.88) 100%);
+}}
+[data-theme="light"] .sh-topnav-tint {{ background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(238,242,255,.95)); }}
+.sh-topnav-shine {{
+  position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.03) 18%, transparent 42%);
+}}
+.sh-topnav-rim {{
+  position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgba(255,255,255,.1);
+}}
+[data-theme="light"] .sh-topnav-rim {{ border-color: rgba(15,23,42,.1); }}
+.sh-topnav-bar {{
+  position: relative; z-index: 4;
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 12px; min-height: 58px;
+}}
+.sh-topnav-logo {{ display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; margin-right: 6px; }}
+.sh-topnav-logo-box {{
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg,#6366f1,#0ea5e9);
+  box-shadow: 0 0 20px rgba(99,102,241,.4), inset 0 1px 0 rgba(255,255,255,.22);
+  color: #fff; font-family: var(--font-heading); font-weight: 700; font-size: 17px;
+  transition: transform .3s cubic-bezier(.175,.885,.32,1.4);
+}}
+.sh-topnav-logo:hover .sh-topnav-logo-box {{ transform: scale(1.08) rotate(-4deg); }}
+.sh-topnav-logo-text {{ display: flex; flex-direction: column; line-height: 1; }}
+.sh-topnav-logo-name {{ font-weight: 700; font-size: 1rem; letter-spacing: -.02em; color: var(--text); }}
+.sh-topnav-logo-sub {{ font-size: 8.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .18em; margin-top: 3px; font-weight: 600; }}
+.sh-topnav-divider {{ width: 1px; height: 22px; flex-shrink: 0; margin: 0 6px; background: linear-gradient(to bottom, transparent, rgba(255,255,255,.16), transparent); }}
+.sh-topnav-links {{ display: none; align-items: center; gap: 2px; flex: 1; justify-content: center; }}
+@media (min-width: 900px) {{ .sh-topnav-links {{ display: flex; }} }}
+.sh-topnav-link {{
+  position: relative; display: flex; align-items: center;
+  padding: 7px 11px; border-radius: 12px;
+  font-size: 13px; font-weight: 600; color: rgba(186,194,232,.78);
+  text-decoration: none; white-space: nowrap;
+  transition: color {FAST}ms ease, background {FAST}ms ease;
+}}
+.sh-topnav-link:hover {{ color: #fff; background: rgba(255,255,255,.07); }}
+[data-theme="light"] .sh-topnav-link {{ color: #475569; }}
+[data-theme="light"] .sh-topnav-link:hover {{ color: #0f172a; background: rgba(15,23,42,.05); }}
+.sh-topnav-link.is-active {{
+  color: #fff; background: rgba(99,102,241,.16);
+  box-shadow: inset 0 0 0 1px rgba(129,140,248,.38);
+}}
+[data-theme="light"] .sh-topnav-link.is-active {{ color: #3730a3; background: rgba(99,102,241,.1); }}
+.sh-topnav-actions {{ display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }}
+.sh-topnav-cta {{
+  display: inline-flex; align-items: center; padding: 9px 18px; border-radius: 12px;
+  background: #fff; color: #07090f !important; font-size: 13px; font-weight: 700;
+  text-decoration: none; white-space: nowrap;
+  transition: transform {FAST}ms ease, box-shadow {FAST}ms ease;
+}}
+.sh-topnav-cta:hover {{ transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,255,255,.18); }}
+.sh-topnav-ham {{
+  display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); cursor: pointer;
+}}
+@media (max-width: 899px) {{
+  .sh-topnav-ham {{ display: flex; }}
+  .sh-topnav-actions {{ margin-left: 0; }}
+}}
+.sh-topnav-ham span {{ display: block; width: 18px; height: 1.5px; border-radius: 2px; background: var(--text); transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; }}
+.sh-topnav-ham.is-open span:nth-child(1) {{ transform: translateY(6.5px) rotate(45deg); }}
+.sh-topnav-ham.is-open span:nth-child(2) {{ opacity: 0; transform: scaleX(0); }}
+.sh-topnav-ham.is-open span:nth-child(3) {{ transform: translateY(-6.5px) rotate(-45deg); }}
+@media (max-width: 560px) {{ .sh-topnav-logo-text {{ display: none; }} }}
+.sh-topnav-drawer {{
+  position: relative; pointer-events: auto; width: 100%; max-width: 1060px;
+  margin-top: 8px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(16,19,44,.97), rgba(6,8,24,.98));
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 16px 48px rgba(0,0,0,.6);
+  padding: 8px; display: flex; flex-direction: column; gap: 2px;
+}}
+[data-theme="light"] .sh-topnav-drawer {{ background: rgba(255,255,255,.97); }}
+.sh-topnav-drawer-link {{
+  display: flex; align-items: center; padding: 11px 14px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; color: rgba(186,194,232,.85); text-decoration: none;
+}}
+.sh-topnav-drawer-link:hover, .sh-topnav-drawer-link.is-active {{ background: rgba(255,255,255,.07); color: #fff; }}
+[data-theme="light"] .sh-topnav-drawer-link {{ color: #334155; }}
+[data-theme="light"] .sh-topnav-drawer-link:hover {{ color: #0f172a; background: rgba(15,23,42,.05); }}
+
+/* Layout halaman: konten di tengah; padding-top = tinggi nav fixed (aturan skill). */
+#main {{ padding: 96px 16px 56px; }}
 #main > main, #main > section {{
   width: 100%; max-width: 1100px; margin-inline: auto;
 }}
-.sh-nav {{
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(7,9,15,.88); backdrop-filter: blur(10px);
-}}
-[data-theme="light"] .sh-nav {{ background: rgba(248,250,252,.88); }}
-.sh-nav a {{
-  color: var(--text-muted); text-decoration: none;
-  font-weight: 600; font-size: .95rem;
-  transition: color {FAST}ms ease;
-}}
-.sh-nav a:hover {{ color: var(--text); }}
 h1 {{ font-size: 2rem; line-height: 1.15; margin: .4em 0 .5em; }}
 p {{ line-height: 1.65; }}
 
-.sh-hero {{ text-align: center; padding: 56px 20px 40px; }}
+.sh-hero {{ text-align: center; padding: 28px 20px 40px; }}
 .sh-hero-title {{
   font-size: clamp(2rem, 5vw, 3.4rem); font-family: var(--font-heading);
   background: var(--grad-text); -webkit-background-clip: text; background-clip: text;
