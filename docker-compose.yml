@@ -1,0 +1,48 @@
+# StellarHub 2.0 — komposisi lokal/produksi kecil.
+# Produksi sejati: DATABASE_URL menunjuk Supabase; service db di sini
+# hanya untuk pengembangan lokal (Postgres polos + stub Supabase di docker/init).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+      - ./migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build: .
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
+      # WAJIB ganti di produksi; hanya untuk proyek HS256 lama.
+      # Proyek RS256 baru: set SUPABASE_URL, biarkan secret kosong.
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-dev-only-change-me}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      NASA_API_KEY: ${NASA_API_KEY:-}
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8081:80"
+    depends_on:
+      - server
+
+volumes:
+  dbdata:

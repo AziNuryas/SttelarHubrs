@@ -153,6 +153,56 @@ pub struct Notification {
     pub created_at: DateTime<Utc>,
 }
 
+/// Baris `public.observation_logs` — privat dulu (visibility default).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ObservationLog {
+    pub id: String,
+    pub user_id: String,
+    pub object_name: String,
+    pub object_catalog_id: Option<String>,
+    pub object_type: Option<String>,
+    pub observed_at: DateTime<Utc>,
+    pub location_name: Option<String>,
+    pub latitude: Option<f64>,
+    pub longitude: Option<f64>,
+    pub share_exact_location: bool,
+    pub bortle_scale: Option<i16>,
+    pub seeing: Option<String>,
+    pub transparency: Option<String>,
+    /// Tidak pernah keluar lewat view publik.
+    pub private_notes: Option<String>,
+    pub shared_notes: Option<String>,
+    pub equipment: Option<String>,
+    pub image_url: Option<String>,
+    pub visibility: String,
+    pub post_id: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+/// Bentuk `public.shared_observation_logs` (view tersanitasi):
+/// tanpa `private_notes`/`exif`; koordinat null kecuali pemilik opt-in.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SharedObservationLog {
+    pub id: String,
+    pub user_id: String,
+    pub object_name: String,
+    pub object_catalog_id: Option<String>,
+    pub object_type: Option<String>,
+    pub observed_at: DateTime<Utc>,
+    pub location_name: Option<String>,
+    pub latitude: Option<f64>,
+    pub longitude: Option<f64>,
+    pub bortle_scale: Option<i16>,
+    pub seeing: Option<String>,
+    pub transparency: Option<String>,
+    pub shared_notes: Option<String>,
+    pub equipment: Option<String>,
+    pub image_url: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

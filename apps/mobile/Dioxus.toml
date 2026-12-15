@@ -1,0 +1,7 @@
+[application]
+name = "stellarhub-mobile"
+default_platform = "mobile"
+out_dir = "target/dx/stellarhub-mobile/debug"
+
+[web.app]
+title = "StellarHub 2.0 Mobile"

@@ -1,0 +1,14 @@
+# Crate aplikasi desktop — sengaja di luar workspace utama ([workspace] kosong)
+# agar fitur renderer `desktop` tidak tercampur fitur `web` saat cargo check workspace.
+[workspace]
+
+[package]
+name = "stellarhub-desktop"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "StellarHub 2.0 desktop app (Dioxus desktop / WebView)"
+
+[dependencies]
+dioxus = { version = "0.6", features = ["desktop"] }
+stellarhub-ui = { path = "../../crates/ui" }

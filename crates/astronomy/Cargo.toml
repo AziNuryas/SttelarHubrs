@@ -1,0 +1,10 @@
+[package]
+name = "stellarhub-astronomy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "StellarHub 2.0 astronomy calculations (meteor showers, moon phase)"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["serde", "clock", "std"] }
+serde.workspace = true

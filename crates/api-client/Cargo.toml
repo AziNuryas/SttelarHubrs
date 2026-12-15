@@ -6,9 +6,8 @@ license.workspace = true
 description = "HTTP client for StellarHub 2.0 API (used by Dioxus apps)"
 
 [dependencies]
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "multipart"] }
 serde.workspace = true
-tokio.workspace = true
-
-[dev-dependencies]
-serde_json.workspace = true
+serde_json = "1"
+stellarhub-astronomy = { path = "../astronomy" }
+stellarhub-models = { path = "../models" }

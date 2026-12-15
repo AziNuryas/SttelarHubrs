@@ -1,0 +1,7 @@
+[application]
+name = "stellarhub-desktop"
+default_platform = "desktop"
+out_dir = "target/dx/stellarhub-desktop/debug"
+
+[web.app]
+title = "StellarHub 2.0 Desktop"

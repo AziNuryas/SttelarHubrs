@@ -6,8 +6,8 @@ license.workspace = true
 description = "StellarHub 2.0 API server (Axum)"
 
 [dependencies]
-axum.workspace = true
-tokio.workspace = true
+axum = { workspace = true, features = ["multipart"] }
+tokio = { workspace = true, features = ["net", "rt-multi-thread"] }
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
@@ -15,7 +15,12 @@ tracing-subscriber.workspace = true
 thiserror = "2"
 jsonwebtoken = "9"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "macros"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+stellarhub-astronomy = { path = "../crates/astronomy" }
+stellarhub-models = { path = "../crates/models" }
+uuid = { version = "1", features = ["v4"] }
+tower-http = { version = "0.6", features = ["cors", "limit"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "macros", "derive", "chrono"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

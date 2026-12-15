@@ -6,9 +6,11 @@ license.workspace = true
 description = "StellarHub 2.0 web app (Dioxus)"
 
 [dependencies]
-dioxus.workspace = true
+dioxus = { workspace = true, features = ["web"] }
 dioxus-router.workspace = true
 stellarhub-ui = { path = "../../crates/ui" }
+stellarhub-api-client = { path = "../../crates/api-client" }
+serde_json = "1"
 
 [features]
 default = []

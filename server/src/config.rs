@@ -12,8 +12,12 @@ pub struct Config {
     /// Secret HS256 lama. Proyek Supabase baru memakai RS256+JWKS
     /// (dari `supabase_url`) — isi ini hanya bila proyek masih HS256.
     pub supabase_jwt_secret: Option<String>,
+    /// Service-role key (server saja) untuk Supabase Storage upload.
+    pub supabase_service_role_key: Option<String>,
     pub nasa_api_key: Option<String>,
     pub deepl_api_key: Option<String>,
+    /// Origin yang diizinkan CORS (dari `CORS_ORIGIN`, pisah koma).
+    pub cors_origins: Vec<String>,
 }
 
 impl fmt::Debug for Config {
@@ -26,6 +30,10 @@ impl fmt::Debug for Config {
             .field(
                 "supabase_jwt_secret_set",
                 &self.supabase_jwt_secret.is_some(),
+            )
+            .field(
+                "supabase_service_role_key_set",
+                &self.supabase_service_role_key.is_some(),
             )
             .field("nasa_api_key_set", &self.nasa_api_key.is_some())
             .field("deepl_api_key_set", &self.deepl_api_key.is_some())
@@ -41,8 +49,14 @@ impl Default for Config {
             supabase_url: None,
             supabase_anon_key: None,
             supabase_jwt_secret: None,
+            supabase_service_role_key: None,
             nasa_api_key: None,
             deepl_api_key: None,
+            cors_origins: vec![
+                "http://localhost:8081".to_string(),
+                "http://localhost:8080".to_string(),
+                "http://localhost:3000".to_string(),
+            ],
         }
     }
 }
@@ -57,14 +71,24 @@ impl Config {
         let port = get("PORT")
             .and_then(|v| v.trim().parse::<u16>().ok())
             .unwrap_or(8080);
+        let defaults = Self::default();
         Self {
             port,
             database_url: get("DATABASE_URL"),
             supabase_url: get("SUPABASE_URL"),
             supabase_anon_key: get("SUPABASE_ANON_KEY"),
             supabase_jwt_secret: get("SUPABASE_JWT_SECRET"),
+            supabase_service_role_key: get("SUPABASE_SERVICE_ROLE_KEY"),
             nasa_api_key: get("NASA_API_KEY"),
             deepl_api_key: get("DEEPL_API_KEY"),
+            cors_origins: get("CORS_ORIGIN")
+                .map(|v| {
+                    v.split(',')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect()
+                })
+                .unwrap_or(defaults.cors_origins),
         }
     }
 

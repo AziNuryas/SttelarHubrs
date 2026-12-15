@@ -1,0 +1,11 @@
+.git
+target
+**/target
+dist
+**/dist
+.env
+.env.local
+docs
+.opencode
+design-system
+*.log

@@ -10,7 +10,7 @@
 //! Kedaluwarsa divalidasi oleh `jsonwebtoken`.
 //! Token yang bentuknya saja benar tidak pernah diterima.
 
-use axum::{extract::State, http::HeaderMap, Json};
+use axum::{extract::FromRef, http::HeaderMap, Json};
 use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -154,18 +154,36 @@ impl JwtVerifier {
     }
 }
 
+/// Pengguna terautentikasi sebagai extractor Axum (401 bila token
+/// tidak ada/invalid — penolakan berjalan sebelum handler dipanggil).
+#[derive(Debug, Clone)]
+pub struct AuthUser(pub Claims);
+
+impl<S> axum::extract::FromRequestParts<S> for AuthUser
+where
+    S: Send + Sync,
+    crate::AppState: FromRef<S>,
+{
+    type Rejection = AppError;
+
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        let app_state = crate::AppState::from_ref(state);
+        let token = bearer_token(&parts.headers)?;
+        Ok(AuthUser(app_state.verifier.verify(&token).await?))
+    }
+}
+
 /// `GET /api/auth/me` — 401 tanpa/invalid token; 200 + klaim publik bila valid.
-pub async fn me(
-    State(state): State<crate::AppState>,
-    headers: HeaderMap,
-) -> Result<Json<Value>, AppError> {
-    let token = bearer_token(&headers)?;
-    let claims = state.verifier.verify(&token).await?;
-    Ok(Json(serde_json::json!({
+pub async fn me(user: AuthUser) -> Json<Value> {
+    let claims = user.0;
+    Json(serde_json::json!({
         "sub": claims.sub,
         "email": claims.email,
         "authenticated": claims.is_authenticated_role(),
-    })))
+    }))
 }
 
 #[cfg(test)]

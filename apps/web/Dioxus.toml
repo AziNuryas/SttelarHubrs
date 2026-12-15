@@ -10,5 +10,9 @@ title = "StellarHub 2.0"
 style = []
 script = []
 
+[web.resource.dev]
+style = []
+script = []
+
 [web.watcher]
 ignore = []

@@ -1,0 +1,14 @@
+# Crate aplikasi mobile — di luar workspace utama, sama seperti desktop.
+# Build Android/iOS penuh butuh toolchain platform (NDK/Xcode) — lihat docs phase7.
+[workspace]
+
+[package]
+name = "stellarhub-mobile"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "StellarHub 2.0 mobile app (Dioxus mobile)"
+
+[dependencies]
+dioxus = { version = "0.6", features = ["mobile"] }
+stellarhub-ui = { path = "../../crates/ui" }
